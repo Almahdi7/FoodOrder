@@ -3,9 +3,14 @@ import { tokenStorage } from '@/utils/tokenStorage'
 
 export const UNAUTHORIZED_EVENT = 'auth:unauthorized'
 
+const apiUrl = import.meta.env.VITE_API_URL
+if (!apiUrl) {
+  throw new Error('VITE_API_URL is not set')
+}
+
 export const http = axios.create({
-  baseURL: "http://localhost:3000/",
-  timeout:10000,
+  baseURL: apiUrl,
+  timeout: 10000,
   headers: { 'Content-Type': 'application/json' },
 })
 
