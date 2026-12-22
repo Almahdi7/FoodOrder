@@ -7,7 +7,8 @@ import type { Address } from "@/types";
 import "./Checkout.css";
 
 const Checkout = () => {
-    const { items } = useCart();
+    const { cart } = useCart();
+    const items = cart.lines;
 
     const {
         data: rawAddresses,

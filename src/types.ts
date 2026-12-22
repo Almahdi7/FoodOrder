@@ -1,50 +1,137 @@
-export interface Restaurant {
-  id: string;
-  name: string;
-  imageUrl: string;
-  deliveryTime: number;
-}
+// Types from api-contract.md section 2. IDs are strings; updatedAt never appears.
 
-export interface MenuItem {
-  id: string;
-  name: string;
-  description: string;
-  price: number;
-  imageUrl: string;
-}
-
-export interface CartItem {
-  menuItem: MenuItem;
-  quantity: number;
-}
-
-export type OrderStatus = "pending" | "preparing" | "delivered" | "cancelled";
-
-export interface Order {
-  id: string;
-  customerName: string;
-  createdAt: string; // ISO date, e.g. "2026-11-03T11:54:00.000Z"
-  items: CartItem[];
-  total: number;
-  status: OrderStatus;
-}
+export type Role = 'customer' | 'owner' | 'admin'
+export type OrderStatus =
+  | 'pending'
+  | 'confirmed'
+  | 'preparing'
+  | 'out_for_delivery'
+  | 'delivered'
+  | 'cancelled'
+export type PaymentMethod = 'cash' | 'card'
 
 export interface User {
-  name: string;
-  role: "customer" | "owner";
+  id: string
+  name: string
+  email: string
+  role: Role
+  phone?: string
+  createdAt: string
+}
+
+export interface Restaurant {
+  id: string
+  ownerId: string
+  name: string
+  cuisine: string
+  description?: string
+  address: string
+  phone?: string
+  logo?: string
+  isOpen: boolean
+  createdAt: string
+}
+
+export interface Address {
+  id: string
+  userId: string
+  label?: string
+  city: string
+  street: string
+  details?: string
+  createdAt: string
+}
+
+export interface Category {
+  id: string
+  restaurantId: string
+  name: string
+}
+
+export interface Product {
+  id: string
+  restaurantId: string
+  categoryId: string
+  name: string
+  description?: string
+  price: number
+  image?: string
+  isAvailable: boolean
+  createdAt: string
+}
+
+export interface OrderItem {
+  id: string
+  productId: string
+  productName: string
+  quantity: number
+  priceAtOrder: number
+}
+
+export interface Order {
+  id: string
+  userId: string
+  restaurantId: string
+  restaurantName: string
+  addressId: string
+  customerName?: string
+  customerPhone?: string
+  deliveryAddress?: {
+    label?: string
+    city: string
+    street: string
+    details?: string
+  }
+  items: OrderItem[]
+  total: number
+  status: OrderStatus
+  paymentMethod: PaymentMethod
+  notes?: string
+  createdAt: string
+}
+
+export interface PaginationMeta {
+  page: number
+  limit: number
+  total: number
+  totalPages: number
+}
+
+export interface Paginated<T> {
+  data: T[]
+  meta: PaginationMeta
 }
 
 export interface ApiError {
   error?: {
-    message?: string;
-  };
+    code?: string
+    message?: string
+    details?: Record<string, unknown>
+  }
 }
 
-export interface Address {
-  id: string | number;
-  details: string;
-  label: string;
-  street: string;
-  city: string;
-  postalCode?: string;
+export interface PaginatedParams {
+  page?: number
+  limit?: number
+  search?: string
+}
+
+export type RestaurantInput = Pick<Restaurant, 'name' | 'address'> &
+  Partial<Pick<Restaurant, 'description' | 'cuisine' | 'phone' | 'logo'>>
+
+export type ProductInput = Pick<Product, 'name' | 'categoryId' | 'price' | 'isAvailable'> &
+  Partial<Pick<Product, 'description' | 'image'>>
+
+export type OrderInput = {
+  items: { productId: string; quantity: number }[]
+  addressId: string
+  notes?: string
+  paymentMethod: PaymentMethod
+}
+
+export type AddressInput = {
+  label?: string
+  city: string
+  street: string
+  details?: string
 }

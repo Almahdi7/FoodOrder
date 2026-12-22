@@ -1,113 +1,102 @@
-import React, { useState } from "react";
-import type { Product } from "../types/Product";
-import useProducts from "../hooks/useProducts";
+import { useState } from 'react'
+import { Link } from 'react-router'
+import Loader from '@/components/ui/Loader'
+import ErrorMessage from '@/components/ui/ErrorMessage'
+import Button from '@/components/ui/Button'
+import SearchBar from '@/components/SearchBar'
+import ConfirmDialog from '@/components/ui/ConfirmDialog'
+import ProductFormModal from '../components/ProductFormModal'
+import ProductsTable from '../components/ProductsTable'
+import { useDebounce } from '@/hooks/useDebounce'
+import { getErrorMessage } from '@/utils/getErrorMessage'
 import {
-  addProduct,
-  updateProduct,
-  deleteProduct,
-} from "../api/productService";
-import ProductModal from "../components/ProductModal";
-import ProductsTable from "../components/ProductsTable";
+  useDeleteProduct, useOwnerCategories, useOwnerProducts, useOwnerRestaurant,
+  useSaveProduct, useSetProductAvailable,
+} from '../hooks/useOwner'
+import type { Product } from '@/types'
 
-const initialProductState: Product = {
-  id: 0,
-  name: "",
-  price: 0,
-  category: "",
-  thumbnail: "",
-  stock: 0,
-  restaurantId: 1,
-};
+export default function ManageProducts() {
+  const restaurantId = useOwnerRestaurant().data?.id ?? ''
+  const [search, setSearch] = useState('')
+  const [categoryId, setCategoryId] = useState('')
+  const [page, setPage] = useState(1)
+  const [editing, setEditing] = useState<null | 'create' | Product>(null)
+  const [confirmDelete, setConfirmDelete] = useState<Product | null>(null)
+  const debounced = useDebounce(search)
+  const categoriesQuery = useOwnerCategories(restaurantId)
+  const productsQuery = useOwnerProducts(restaurantId, { page, limit: 10, search: debounced || undefined, categoryId: categoryId || undefined })
+  const save = useSaveProduct(restaurantId)
+  const setAvailable = useSetProductAvailable(restaurantId)
+  const remove = useDeleteProduct(restaurantId)
+  const categories = categoriesQuery.data ?? []
+  const products = productsQuery.data?.data ?? []
+  const meta = productsQuery.data?.meta
+  const editingProduct = editing && editing !== 'create' ? editing : null
+  const editingId = editingProduct?.id
 
-const ManageProducts = () => {
-  const [isModalOpen, setIsModalOpen] = useState<boolean>(false);
-  const [modalMode, setModalMode] = useState<"add" | "edit">("add");
-  const [currentProduct, setCurrentProduct] =
-    useState<Product>(initialProductState);
-  const [submitting, setSubmitting] = useState<boolean>(false);
-
-  const { products, loading, error } = useProducts();
-
-  const handleOpenAddModal = () => {
-    setModalMode("add");
-    setCurrentProduct(initialProductState);
-    setIsModalOpen(true);
-  };
-
-  const handleOpenEditModal = (product: Product) => {
-    setModalMode("edit");
-    setCurrentProduct(product);
-    setIsModalOpen(true);
-  };
-
-  const handleSubmit = async (e: React.SyntheticEvent) => {
-    e.preventDefault();
-    setSubmitting(true);
-    try {
-      if (modalMode === "add") {
-        await addProduct(currentProduct);
-        alert("Product added successfully!");
-      } else {
-        if (!currentProduct.id) return;
-        await updateProduct(currentProduct.id, currentProduct);
-        alert("Product updated successfully!");
-      }
-      setIsModalOpen(false);
-    } catch (err) {
-      console.error(err);
-      alert("An error occurred while saving the data");
-    } finally {
-      setSubmitting(false);
-    }
-  };
-
-  const handleDelete = async (id: number) => {
-    if (confirm("Are you sure you want to delete this product?")) {
-      try {
-        await deleteProduct(id);
-        alert("Product deleted successfully!");
-      } catch (err) {
-        console.error(err);
-        alert("An error occurred while deleting");
-      }
-    }
-  };
-
-  if (loading)
-    return (
-      <div className="text-center p-6 text-gray-600">Loading products...</div>
-    );
-  if (error) return <div className="text-center p-6 text-red-500">{error}</div>;
+  if (productsQuery.isLoading && !productsQuery.data) return <Loader label="Loading products..." />
+  if (productsQuery.isError) return <ErrorMessage message={getErrorMessage(productsQuery.error)} onRetry={() => productsQuery.refetch()} />
 
   return (
-    <div className="p-6 max-w-6xl mx-auto relative">
-      <div className="flex justify-between items-center mb-6">
-        <h1 className="text-2xl font-bold text-gray-800">Manage Products</h1>
-        <button
-          onClick={handleOpenAddModal}
-          className="bg-orange-600 hover:bg-orange-700 text-white px-4 py-2 rounded-lg font-medium shadow transition"
-        >
-          add new products +
-        </button>
+    <div>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h1 className="page-title">Products</h1>
+        {categories.length === 0 ? (
+          <p className="text-sm text-ink-soft">Add a <Link to="/owner/categories" className="text-primary underline">category</Link> first.</p>
+        ) : <Button onClick={() => setEditing('create')}>Add product</Button>}
+      </div>
+      <div className="mt-4 flex flex-wrap gap-3">
+        <SearchBar value={search} onChange={(value) => { setSearch(value); setPage(1) }} placeholder="Search products" className="max-w-xs" />
+        <select className="input max-w-xs" value={categoryId} onChange={(event) => { setCategoryId(event.target.value); setPage(1) }} aria-label="Filter by category">
+          <option value="">All categories</option>
+          {categories.map((category) => <option key={category.id} value={category.id}>{category.name}</option>)}
+        </select>
       </div>
 
-      <ProductsTable
-        products={products}
-        onEdit={handleOpenEditModal}
-        onDelete={handleDelete}
+      {(remove.isError || setAvailable.isError) && (
+        <p role="alert" className="mt-3 text-sm text-danger">{getErrorMessage(remove.error ?? setAvailable.error)}</p>
+      )}
+
+      {products.length === 0 ? <p className="mt-6 text-ink-soft">No products found.</p> : (
+        <ProductsTable
+          products={products}
+          categories={categories}
+          toggling={setAvailable.isPending}
+          onEdit={(product) => setEditing(product)}
+          onDelete={setConfirmDelete}
+          onToggleAvailable={(product, isAvailable) => setAvailable.mutate({ id: product.id, isAvailable })}
+        />
+      )}
+
+      {meta && meta.totalPages > 1 && (
+        <div className="mt-4 flex items-center justify-center gap-3">
+          <Button variant="outline" size="sm" disabled={meta.page <= 1} onClick={() => setPage((value) => value - 1)}>Previous</Button>
+          <span className="text-sm text-ink-soft">Page {meta.page} of {meta.totalPages}</span>
+          <Button variant="outline" size="sm" disabled={meta.page >= meta.totalPages} onClick={() => setPage((value) => value + 1)}>Next</Button>
+        </div>
+      )}
+
+      <ProductFormModal
+        open={editing !== null}
+        categories={categories}
+        initial={editingProduct}
+        pending={save.isPending}
+        onSubmit={(values) => save.mutateAsync({ id: editingId, values })}
+        onSuccess={() => setEditing(null)}
+        onClose={() => setEditing(null)}
       />
 
-      <ProductModal
-        isOpen={isModalOpen}
-        title={modalMode === "add" ? "Add New Product" : "Edit Product"}
-        product={currentProduct}
-        onChange={setCurrentProduct}
-        onSubmit={handleSubmit}
-        onClose={() => setIsModalOpen(false)}
-        loading={submitting}
+      <ConfirmDialog
+        open={confirmDelete !== null}
+        title="Delete product"
+        message={confirmDelete ? `Delete "${confirmDelete.name}"?` : ''}
+        confirmLabel="Delete"
+        pending={remove.isPending}
+        onConfirm={() => {
+          if (confirmDelete) remove.mutate(confirmDelete.id, { onSettled: () => setConfirmDelete(null) })
+        }}
+        onClose={() => setConfirmDelete(null)}
       />
     </div>
-  );
-};
-
-export default ManageProducts;
+  )
+}

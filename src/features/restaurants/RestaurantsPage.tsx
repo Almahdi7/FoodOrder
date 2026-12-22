@@ -8,22 +8,33 @@ import { useRestaurants } from './useRestaurants'
 import RestaurantCard from './RestaurantCard'
 import CuisineFilter from './CuisineFilter'
 
+const PAGE_LIMIT = 12
+
 export default function RestaurantsPage() {
   const [searchParams] = useSearchParams()
   const [search, setSearch] = useState(searchParams.get('search') ?? '')
   const [cuisine, setCuisine] = useState(searchParams.get('cuisine') ?? '')
+  const [page, setPage] = useState(1)
   const debouncedSearch = useDebounce(search)
 
-  const { data: allRestaurants } = useRestaurants()
-  const cuisines = useMemo(
-    () => Array.from(new Set((allRestaurants ?? []).map((r) => r.cuisine))),
-    [allRestaurants],
-  )
+  const cuisineOptionsQuery = useRestaurants({ limit: 100 })
+  const cuisines = useMemo(() => {
+    const set = new Set(
+      (cuisineOptionsQuery.data?.data ?? []).map((restaurant) => restaurant.cuisine),
+    )
+    if (cuisine) set.add(cuisine)
+    return Array.from(set).sort()
+  }, [cuisineOptionsQuery.data, cuisine])
 
   const { data, isLoading, isError, refetch } = useRestaurants({
     search: debouncedSearch,
     cuisine,
+    page,
+    limit: PAGE_LIMIT,
   })
+
+  const restaurants = data?.data ?? []
+  const meta = data?.meta
 
   return (
     <div className="container-page py-10">
@@ -31,13 +42,23 @@ export default function RestaurantsPage() {
 
       <SearchBar
         value={search}
-        onChange={setSearch}
+        onChange={(value) => {
+          setSearch(value)
+          setPage(1)
+        }}
         placeholder="Search restaurants by name"
         className="mb-4 max-w-md"
       />
 
       <div className="mb-6">
-        <CuisineFilter options={cuisines} value={cuisine} onChange={setCuisine} />
+        <CuisineFilter
+          options={cuisines}
+          value={cuisine}
+          onChange={(value) => {
+            setCuisine(value)
+            setPage(1)
+          }}
+        />
       </div>
 
       {isLoading && <Loader label="Loading restaurants..." />}
@@ -46,15 +67,39 @@ export default function RestaurantsPage() {
         <ErrorMessage message="Could not load restaurants." onRetry={() => refetch()} />
       )}
 
-      {data && data.length === 0 && (
+      {data && restaurants.length === 0 && (
         <p className="text-ink-soft">No restaurants match your filters.</p>
       )}
 
-      {data && data.length > 0 && (
+      {restaurants.length > 0 && (
         <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {data.map((restaurant) => (
+          {restaurants.map((restaurant) => (
             <RestaurantCard key={restaurant.id} restaurant={restaurant} />
           ))}
+        </div>
+      )}
+
+      {meta && meta.totalPages > 1 && (
+        <div className="mt-8 flex items-center justify-center gap-3">
+          <button
+            type="button"
+            className="btn btn-outline btn-sm"
+            disabled={meta.page <= 1}
+            onClick={() => setPage((current) => Math.max(1, current - 1))}
+          >
+            Previous
+          </button>
+          <span className="text-sm text-ink-soft">
+            Page {meta.page} of {meta.totalPages} · {meta.total} restaurants
+          </span>
+          <button
+            type="button"
+            className="btn btn-outline btn-sm"
+            disabled={meta.page >= meta.totalPages}
+            onClick={() => setPage((current) => current + 1)}
+          >
+            Next
+          </button>
         </div>
       )}
     </div>

@@ -1,105 +1,68 @@
-import React, { useState } from "react";
-import type { Category } from "../types/Category";
-import {
-  addCategory,
-  deleteCategory,
-  updateCategory,
-} from "../api/categoeyService";
-import CategoriesTable from "../components/CategoriesTable";
-import CategoryModal from "../components/CategoryModal";
-import useCategories from "../hooks/useCategories";
+import { useState } from 'react'
+import Button from '@/components/ui/Button'
+import Loader from '@/components/ui/Loader'
+import ErrorMessage from '@/components/ui/ErrorMessage'
+import ConfirmDialog from '@/components/ui/ConfirmDialog'
+import CategoryForm from '../components/CategoryForm'
+import CategoryList from '../components/CategoryList'
+import { getErrorMessage } from '@/utils/getErrorMessage'
+import { useDeleteCategory, useOwnerCategories, useOwnerRestaurant, useSaveCategory } from '../hooks/useOwner'
+import type { Category } from '@/types'
 
-const initialCategoryState: Category = {
-  id: 0,
-  name: "",
-  restaurantId: 1,
-};
+type CategoryFormState = { mode: 'add' } | { mode: 'rename'; category: Category }
 
-const ManageCategories = () => {
-  const [isModalOpen, setIsModalOpen] = useState<boolean>(false);
-  const [modalMode, setModalMode] = useState<"add" | "edit">("add");
-  const [currentCategory, setCurrentCategory] =
-    useState<Category>(initialCategoryState);
-  const [submitting, setSubmitting] = useState<boolean>(false);
+export default function ManageCategories() {
+  const restaurantId = useOwnerRestaurant().data?.id ?? ''
+  const categoriesQuery = useOwnerCategories(restaurantId)
+  const save = useSaveCategory(restaurantId)
+  const remove = useDeleteCategory(restaurantId)
+  const [form, setForm] = useState<CategoryFormState | null>(null)
+  const [confirmDelete, setConfirmDelete] = useState<Category | null>(null)
+  const categories = categoriesQuery.data ?? []
 
-  const { categories, loading, error } = useCategories();
-
-  const handleSubmit = async (e: React.SyntheticEvent) => {
-    e.preventDefault();
-    setSubmitting(true);
-    try {
-      if (modalMode === "add") {
-        await addCategory(currentCategory);
-        alert("Category added successfully!");
-      } else {
-        if (!currentCategory.id) return;
-        await updateCategory(currentCategory.id, currentCategory);
-        alert("Category updated successfully!");
-      }
-      setIsModalOpen(false);
-    } catch (err) {
-      console.error(err);
-      alert("An error occurred while saving the data");
-    } finally {
-      setSubmitting(false);
-    }
-  };
-
-  const handleDelete = async (id: number) => {
-    if (confirm("Are you sure you want to delete this category?")) {
-      try {
-        await deleteCategory(id);
-        alert("Category deleted successfully!");
-      } catch (err) {
-        console.error(err);
-        alert("An error occurred while deleting");
-      }
-    }
-  };
-
-  if (loading)
-    return (
-      <div className="text-center p-6 text-gray-600">Loading categories...</div>
-    );
-  if (error) return <div className="text-center p-6 text-red-500">{error}</div>;
+  if (categoriesQuery.isLoading) return <Loader label="Loading categories..." />
+  if (categoriesQuery.isError) return <ErrorMessage message={getErrorMessage(categoriesQuery.error)} onRetry={() => categoriesQuery.refetch()} />
 
   return (
-    <div className="p-6 max-w-6xl mx-auto relative">
-      <div className="flex justify-between items-center mb-6">
-        <h1 className="text-2xl font-bold text-gray-800">Manage Categories</h1>
-        <button
-          onClick={() => {
-            setModalMode("add");
-            setCurrentCategory(initialCategoryState);
-            setIsModalOpen(true);
-          }}
-          className="bg-orange-600 hover:bg-orange-700 text-white px-4 py-2 rounded-lg font-medium shadow transition"
-        >
-          add new category +
-        </button>
+    <div>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h1 className="page-title">Categories</h1>
+        <Button onClick={() => setForm({ mode: 'add' })}>Add category</Button>
       </div>
 
-      <CategoriesTable
-        categories={categories}
-        onEdit={(cat) => {
-          setModalMode("edit");
-          setCurrentCategory(cat);
-          setIsModalOpen(true);
-        }}
-        onDelete={handleDelete}
-      />
+      {form && (
+        <div className="mt-4">
+          <CategoryForm
+            key={form.mode === 'rename' ? form.category.id : 'add'}
+            defaultName={form.mode === 'rename' ? form.category.name : ''}
+            submitLabel={form.mode === 'rename' ? 'Save' : 'Add category'}
+            pending={save.isPending}
+            onSubmit={(name) => save.mutateAsync({ id: form.mode === 'rename' ? form.category.id : undefined, name })}
+            onSuccess={() => setForm(null)}
+            onCancel={() => setForm(null)}
+          />
+        </div>
+      )}
 
-      <CategoryModal
-        isOpen={isModalOpen}
-        title={modalMode === "add" ? "Add New Category" : "Edit Category"}
-        category={currentCategory}
-        onChange={setCurrentCategory}
-        onSubmit={handleSubmit}
-        onClose={() => setIsModalOpen(false)}
-        loading={submitting}
+      {remove.isError && <p role="alert" className="mt-3 text-sm text-danger">{getErrorMessage(remove.error)}</p>}
+
+      {categories.length === 0 ? (
+        <p className="mt-6 text-ink-soft">No categories yet. Add one before creating products.</p>
+      ) : (
+        <CategoryList categories={categories} onRename={(category) => setForm({ mode: 'rename', category })} onDelete={setConfirmDelete} />
+      )}
+
+      <ConfirmDialog
+        open={confirmDelete !== null}
+        title="Delete category"
+        message={confirmDelete ? `Delete "${confirmDelete.name}"? Products in this category may block deletion.` : ''}
+        confirmLabel="Delete"
+        pending={remove.isPending}
+        onConfirm={() => {
+          if (confirmDelete) remove.mutate(confirmDelete.id, { onSettled: () => setConfirmDelete(null) })
+        }}
+        onClose={() => setConfirmDelete(null)}
       />
     </div>
-  );
-};
-
-export default ManageCategories;
+  )
+}

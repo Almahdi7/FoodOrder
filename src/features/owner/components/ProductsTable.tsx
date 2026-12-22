@@ -1,61 +1,54 @@
-
-import type { Product } from '../types/Product'
+import Button from '@/components/ui/Button'
+import type { Category, Product } from '@/types'
 
 interface ProductsTableProps {
-        products: Product[];
-        onEdit: (product: Product) => void;
-        onDelete: (id: number) => void;
-    }
+  products: Product[]
+  categories: Category[]
+  toggling: boolean
+  onEdit: (product: Product) => void
+  onDelete: (product: Product) => void
+  onToggleAvailable: (product: Product, isAvailable: boolean) => void
+}
 
-
-const ProductsTable = ({ products, onEdit, onDelete }: ProductsTableProps) => {
+export default function ProductsTable({ products, categories, toggling, onEdit, onDelete, onToggleAvailable }: ProductsTableProps) {
   return (
-    <div className="bg-white shadow-md rounded-lg overflow-hidden border border-gray-200">
-      <table className="w-full text-right border-collapse">
-        <thead className="bg-gray-100 text-gray-700 uppercase text-xs">
-          <tr>
-            <th className="p-3"></th>
-            <th className="p-3">Product Name</th>
-            <th className="p-3">Category</th>
-            <th className="p-3">Price</th>
-            <th className="p-3">Stock</th>
-            <th className="p-3 text-center"></th>
+    <div className="card mt-5 overflow-x-auto">
+      <table className="w-full text-sm">
+        <thead>
+          <tr className="border-b border-line text-start text-ink-soft">
+            <th className="p-3 text-start">Name</th>
+            <th className="p-3 text-start">Category</th>
+            <th className="p-3 text-start">Price</th>
+            <th className="p-3 text-start">Available</th>
+            <th className="p-3 text-start">Actions</th>
           </tr>
         </thead>
-        <tbody className="divide-y divide-gray-200 text-sm">
+        <tbody>
           {products.map((product) => (
-            <tr key={product.id} className="hover:bg-gray-50">
+            <tr key={product.id} className="border-b border-line last:border-0">
+              <td className="p-3 font-medium">{product.name}</td>
+              <td className="p-3">{categories.find((category) => category.id === product.categoryId)?.name ?? '—'}</td>
+              <td className="p-3">${product.price.toFixed(2)}</td>
               <td className="p-3">
-                <img 
-                  src={product.thumbnail} 
-                  alt={product.name} 
-                  className="w-12 h-12 object-cover rounded-md border" 
+                <input
+                  type="checkbox"
+                  className="h-4 w-4 accent-primary"
+                  checked={product.isAvailable}
+                  disabled={toggling}
+                  onChange={(event) => onToggleAvailable(product, event.target.checked)}
+                  aria-label={`Available ${product.name}`}
                 />
               </td>
-              <td className="p-3 font-medium text-gray-900">{product.name}</td>
-              <td className="p-3 text-gray-600 capitalize">{product.category}</td>
-              <td className="p-3 text-green-600 font-semibold">${product.price}</td>
-              <td className="p-3 text-gray-600">{product.stock}</td>
-              <td className="p-3 text-center space-x-2 space-x-reverse">
-                <button 
-                  onClick={() => onEdit(product)}
-                  className="bg-blue-500 hover:bg-blue-600 text-white px-3 py-1 mx-1 rounded text-xs transition"
-                >
-                  edit
-                </button>
-                <button 
-                  onClick={() => product.id && onDelete(product.id)}
-                  className="bg-red-500 hover:bg-red-600 text-white px-3 py-1 mx-1 rounded text-xs transition"
-                >
-                  delete
-                </button>
+              <td className="p-3">
+                <div className="flex gap-2">
+                  <Button size="sm" variant="outline" onClick={() => onEdit(product)}>Edit</Button>
+                  <Button size="sm" variant="ghost" onClick={() => onDelete(product)}>Delete</Button>
+                </div>
               </td>
             </tr>
           ))}
         </tbody>
       </table>
     </div>
-  );
+  )
 }
-
-export default ProductsTable

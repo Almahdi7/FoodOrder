@@ -91,8 +91,8 @@ export default function HomePage() {
       <section className="container-page py-12">
         <div className="mb-6 flex items-end justify-between gap-4">
           <div>
-            <h2 className="section-title">Top rated restaurants</h2>
-            <p className="text-sm text-ink-soft">Loved by our customers</p>
+            <h2 className="section-title">Restaurants</h2>
+            <p className="text-sm text-ink-soft">Browse local restaurants</p>
           </div>
           <Link to="/restaurants" className="btn btn-ghost btn-sm">
             View all →

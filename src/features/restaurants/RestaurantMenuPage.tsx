@@ -9,15 +9,23 @@ import { useCategories, useProducts, useRestaurant } from './useMenu'
 import ProductCard from './ProductCard'
 import CategoryFilter from './CategoryFilter'
 
+const PAGE_LIMIT = 12
+
 export default function RestaurantMenuPage() {
   const { id = '' } = useParams<{ id: string }>()
   const [search, setSearch] = useState('')
-  const [categoryId, setCategoryId] = useState(0)
+  const [categoryId, setCategoryId] = useState('')
+  const [page, setPage] = useState(1)
   const debouncedSearch = useDebounce(search)
 
   const restaurantQuery = useRestaurant(id)
   const categoriesQuery = useCategories(id)
-  const productsQuery = useProducts(id, { categoryId, search: debouncedSearch })
+  const productsQuery = useProducts(id, {
+    categoryId: categoryId || undefined,
+    search: debouncedSearch,
+    page,
+    limit: PAGE_LIMIT,
+  })
 
   if (restaurantQuery.isLoading) return <Loader label="Loading restaurant..." />
 
@@ -37,8 +45,9 @@ export default function RestaurantMenuPage() {
 
   const restaurant = restaurantQuery.data
   const categories = categoriesQuery.data ?? []
-  const products = productsQuery.data
-  const hasFilters = categoryId !== 0 || debouncedSearch !== ''
+  const products = productsQuery.data?.data ?? []
+  const meta = productsQuery.data?.meta
+  const hasFilters = categoryId !== '' || debouncedSearch !== ''
 
   return (
     <div className="container-page py-8">
@@ -47,11 +56,13 @@ export default function RestaurantMenuPage() {
       </Link>
 
       <div className="card overflow-hidden">
-        <img
-          src={restaurant.image}
-          alt={restaurant.name}
-          className="h-48 w-full object-cover sm:h-64"
-        />
+        <div className="flex h-48 w-full items-center justify-center bg-muted text-sm text-ink-soft sm:h-64">
+          {restaurant.logo ? (
+            <img src={restaurant.logo} alt={restaurant.name} className="h-full w-full object-cover" />
+          ) : (
+            'No image'
+          )}
+        </div>
         <div className="p-5">
           <div className="flex flex-wrap items-center gap-3">
             <h1 className="page-title">{restaurant.name}</h1>
@@ -66,15 +77,11 @@ export default function RestaurantMenuPage() {
               {restaurant.isOpen ? 'Open' : 'Closed'}
             </span>
           </div>
-          <p className="mt-1 text-ink-soft">
-            {restaurant.cuisine} · <span className="text-rating">★</span>{' '}
-            {restaurant.rating.toFixed(1)}
-          </p>
-          <p className="mt-2 text-sm">{restaurant.description}</p>
+          <p className="mt-1 text-ink-soft">{restaurant.cuisine}</p>
+          {restaurant.description && <p className="mt-2 text-sm">{restaurant.description}</p>}
           <div className="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-sm text-ink-soft">
-            <span>Delivery ${restaurant.deliveryFee.toFixed(2)}</span>
-            <span>Min. order ${restaurant.minOrder}</span>
             <span>{restaurant.address}</span>
+            {restaurant.phone && <span>{restaurant.phone}</span>}
           </div>
         </div>
       </div>
@@ -83,7 +90,10 @@ export default function RestaurantMenuPage() {
 
       <SearchBar
         value={search}
-        onChange={setSearch}
+        onChange={(value) => {
+          setSearch(value)
+          setPage(1)
+        }}
         placeholder="Search the menu"
         className="mb-4 max-w-md"
       />
@@ -93,7 +103,10 @@ export default function RestaurantMenuPage() {
           <CategoryFilter
             categories={categories}
             value={categoryId}
-            onChange={setCategoryId}
+            onChange={(value) => {
+              setCategoryId(value)
+              setPage(1)
+            }}
           />
         </div>
       )}
@@ -107,17 +120,41 @@ export default function RestaurantMenuPage() {
         />
       )}
 
-      {products && products.length === 0 && (
+      {products.length === 0 && !productsQuery.isLoading && !productsQuery.isError && (
         <p className="text-ink-soft">
           {hasFilters ? 'No items match your search.' : 'This restaurant has no items yet.'}
         </p>
       )}
 
-      {products && products.length > 0 && (
+      {products.length > 0 && (
         <div className="grid gap-4 sm:grid-cols-2">
           {products.map((product) => (
             <ProductCard key={product.id} product={product} />
           ))}
+        </div>
+      )}
+
+      {meta && meta.totalPages > 1 && (
+        <div className="mt-8 flex items-center justify-center gap-3">
+          <button
+            type="button"
+            className="btn btn-outline btn-sm"
+            disabled={meta.page <= 1}
+            onClick={() => setPage((current) => Math.max(1, current - 1))}
+          >
+            Previous
+          </button>
+          <span className="text-sm text-ink-soft">
+            Page {meta.page} of {meta.totalPages} · {meta.total} items
+          </span>
+          <button
+            type="button"
+            className="btn btn-outline btn-sm"
+            disabled={meta.page >= meta.totalPages}
+            onClick={() => setPage((current) => current + 1)}
+          >
+            Next
+          </button>
         </div>
       )}
     </div>

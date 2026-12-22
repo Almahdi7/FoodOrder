@@ -3,15 +3,18 @@ import { Link, useParams } from 'react-router'
 import Button from '@/components/ui/Button'
 import Loader from '@/components/ui/Loader'
 import ErrorMessage from '@/components/ui/ErrorMessage'
+import { useCart } from '@/features/cart/useCart'
 import { useProduct, useRestaurant } from './useMenu'
 
 export default function ProductDetailsPage() {
   const { id = '' } = useParams<{ id: string }>()
   const [quantity, setQuantity] = useState(1)
+  const [added, setAdded] = useState(false)
+  const { addToCart } = useCart()
 
   const productQuery = useProduct(id)
   const product = productQuery.data
-  const restaurantQuery = useRestaurant(product ? String(product.restaurantId) : '')
+  const restaurantQuery = useRestaurant(product?.restaurantId ?? '')
   const restaurant = restaurantQuery.data
 
   if (productQuery.isLoading) return <Loader label="Loading product..." />
@@ -29,6 +32,9 @@ export default function ProductDetailsPage() {
       </div>
     )
   }
+
+  const lineTotal = product.price * quantity
+
   return (
     <div className="container-page py-8">
       <Link
@@ -39,11 +45,13 @@ export default function ProductDetailsPage() {
       </Link>
 
       <div className="card grid overflow-hidden md:grid-cols-2">
-        <img
-          src={product.image}
-          alt={product.name}
-          className="h-64 w-full object-cover md:h-full"
-        />
+        {product.image ? (
+          <img src={product.image} alt={product.name} className="h-64 w-full object-cover md:h-full" />
+        ) : (
+          <div className="flex h-64 w-full items-center justify-center bg-muted text-sm text-ink-soft md:h-full">
+            No image
+          </div>
+        )}
 
         <div className="p-6">
           {restaurant && (
@@ -55,7 +63,7 @@ export default function ProductDetailsPage() {
             </Link>
           )}
           <h1 className="page-title mt-1">{product.name}</h1>
-          <p className="mt-3 text-ink-soft">{product.description}</p>
+          {product.description && <p className="mt-3 text-ink-soft">{product.description}</p>}
 
           <p className="mt-5 text-2xl font-bold text-primary">
             ${product.price.toFixed(2)}
@@ -94,12 +102,27 @@ export default function ProductDetailsPage() {
             </Button>
           </div>
 
-          <Button className="mt-5" size="lg" disabled>
-            Add to cart · ${(product.price * quantity).toFixed(2)}
+          <Button
+            className="mt-5"
+            size="lg"
+            disabled={!product.isAvailable || added}
+            onClick={() => {
+              addToCart({
+                restaurantId: product.restaurantId,
+                restaurantName: restaurant?.name ?? '',
+                product: {
+                  productId: product.id,
+                  name: product.name,
+                  price: product.price,
+                  image: product.image,
+                },
+                quantity,
+              })
+              setAdded(true)
+            }}
+          >
+            {added ? 'Added to cart' : `Add to cart · $${lineTotal.toFixed(2)}`}
           </Button>
-          <p className="mt-2 text-xs text-ink-soft">
-            Cart is coming soon (it will be connected once the cart feature is merged).
-          </p>
         </div>
       </div>
     </div>

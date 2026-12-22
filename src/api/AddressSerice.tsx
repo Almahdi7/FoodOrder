@@ -1,7 +1,7 @@
 import { http } from "./http";
 import type { Address } from "../types";
 
-export type AddressInput = Omit<Address, "id" | "userId">;
+export type AddressInput = Pick<Address, "label" | "city" | "street" | "details">;
 
 export const addressService = {
   list: () => http.get<Address[]>("/addresses").then((r) => r.data),

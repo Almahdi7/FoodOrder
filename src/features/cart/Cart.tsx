@@ -1,19 +1,14 @@
-
 import { Link } from "react-router";
 import { useCart } from "./useCart";
 import "./Cart.css";
 
 export default function Cart() {
-  const {
-    items,
-    removeFromCart,
-    updateQuantity,
-    clearCart,
-  } = useCart();
+  const { cart, removeFromCart, updateQuantity, clearCart } = useCart();
+  const items = cart.lines;
 
   const total = items.reduce(
     (sum, item) => sum + item.price * item.quantity,
-    0
+    0,
   );
 
   return (
@@ -29,14 +24,12 @@ export default function Cart() {
       ) : (
         <div className="cart-layout">
           <section className="cart-items">
+            {cart.restaurantName && (
+              <p className="cart-restaurant">{cart.restaurantName}</p>
+            )}
             {items.map((item) => (
-              <article
-                className="cart-item"
-                key={item.productId}
-              >
-                {item.image && (
-                  <img src={item.image} alt={item.name} />
-                )}
+              <article className="cart-item" key={item.productId}>
+                {item.image && <img src={item.image} alt={item.name} />}
 
                 <div className="cart-item-info">
                   <h3>{item.name}</h3>
@@ -46,10 +39,7 @@ export default function Cart() {
                     <button
                       disabled={item.quantity <= 1}
                       onClick={() =>
-                        updateQuantity(
-                          item.productId,
-                          item.quantity - 1
-                        )
+                        updateQuantity(item.productId, item.quantity - 1)
                       }
                     >
                       −
@@ -59,10 +49,7 @@ export default function Cart() {
 
                     <button
                       onClick={() =>
-                        updateQuantity(
-                          item.productId,
-                          item.quantity + 1
-                        )
+                        updateQuantity(item.productId, item.quantity + 1)
                       }
                     >
                       +
@@ -71,15 +58,11 @@ export default function Cart() {
                 </div>
 
                 <div className="cart-item-actions">
-                  <strong>
-                    ${(item.price * item.quantity).toFixed(2)}
-                  </strong>
+                  <strong>${(item.price * item.quantity).toFixed(2)}</strong>
 
                   <button
                     className="cart-remove"
-                    onClick={() =>
-                      removeFromCart(item.productId)
-                    }
+                    onClick={() => removeFromCart(item.productId)}
                   >
                     Remove
                   </button>
@@ -87,10 +70,7 @@ export default function Cart() {
               </article>
             ))}
 
-            <button
-              className="cart-clear"
-              onClick={clearCart}
-            >
+            <button className="cart-clear" onClick={clearCart}>
               Clear Cart
             </button>
           </section>
@@ -103,10 +83,7 @@ export default function Cart() {
               <strong>${total.toFixed(2)}</strong>
             </div>
 
-            <Link
-              to="/checkout"
-              className="cart-checkout"
-            >
+            <Link to="/checkout" className="cart-checkout">
               Proceed to Checkout
             </Link>
           </aside>
