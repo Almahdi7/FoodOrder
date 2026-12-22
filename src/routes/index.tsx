@@ -9,6 +9,7 @@ import {
   customerProfileRoutes,
 } from "@/features/profile/routes";
 import { cartPublicRoutes, cartRoutes } from "@/features/cart/routes";
+import { orderRoutes } from "@/features/orders/routes";
 import { ownerRoutes } from "@/features/owner/routes";
 
 export const router = createBrowserRouter([
@@ -24,7 +25,7 @@ export const router = createBrowserRouter([
       },
       {
         element: <ProtectedRoute allowedRoles={["customer"]} />,
-        children: [...cartRoutes, ...customerProfileRoutes],
+        children: [...cartRoutes, ...customerProfileRoutes, ...orderRoutes],
       },
       {
         element: <ProtectedRoute allowedRoles={["owner"]} />,

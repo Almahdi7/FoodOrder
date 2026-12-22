@@ -1,237 +1,134 @@
-
-import { useState, type FormEvent } from "react";
-import { Link } from "react-router";
+import { useState } from "react";
+import { Link, useNavigate } from "react-router";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { z } from "zod";
 import { useCart } from "./useCart";
 import { useAddresses } from "@/features/profile/useAddresses";
+import { useCreateOrder } from "@/features/orders/useOrders";
+import { applyServerFieldErrors } from "@/features/owner/serverErrors";
+import { getErrorMessage } from "@/utils/getErrorMessage";
+import Button from "@/components/ui/Button";
+import Loader from "@/components/ui/Loader";
 import type { Address } from "@/types";
-import "./Checkout.css";
+
+const schema = z.object({
+  addressId: z.string().min(1, "Select a delivery address"),
+  notes: z.string().optional(),
+});
+type FormValues = z.infer<typeof schema>;
 
 const Checkout = () => {
-    const { cart } = useCart();
-    const items = cart.lines;
+  const { cart, clearCart } = useCart();
+  const items = cart.lines;
+  const addressesQuery = useAddresses();
+  const createOrder = useCreateOrder();
+  const navigate = useNavigate();
+  const [banner, setBanner] = useState("");
+  const { register, handleSubmit, setError, formState: { errors, isSubmitting } } = useForm<FormValues>({
+    resolver: zodResolver(schema),
+    defaultValues: { addressId: "", notes: "" },
+  });
 
-    const {
-        data: rawAddresses,
-        isLoading,
-        isError: requestError,
-    } = useAddresses();
+  const total = items.reduce((sum, item) => sum + item.price * item.quantity, 0);
 
-    const addresses: Address[] = Array.isArray(rawAddresses)
-        ? rawAddresses
-        : [];
-
-    const isError =
-        requestError ||
-        (!isLoading &&
-            rawAddresses !== undefined &&
-            !Array.isArray(rawAddresses));
-
-    const [phoneNumber, setPhoneNumber] = useState("");
-    const [fullName, setFullName] = useState("");
-    const [orderNotes, setOrderNotes] = useState("");
-    const [fullNameError, setFullNameError] = useState("");
-    const [phoneNumberError, setPhoneNumberError] = useState("");
-    const [isValidated, setIsValidated] = useState(false);
-    const [selectedAddressId, setSelectedAddressId] = useState("");
-    const [addressError, setAddressError] = useState("");
-    const total = items.reduce((sum, item) => {
-        return sum + item.price * item.quantity;
-    }, 0);
-
-    const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
-        e.preventDefault();
-
-        const nameInvalid = fullName.trim().length < 3;
-
-        const phoneDigits = phoneNumber.replace(/\D/g, "");
-
-        const isValidFormat = /^\+?[0-9\s()-]+$/.test(
-            phoneNumber.trim()
-        );
-
-        const phoneInvalid =
-            !isValidFormat ||
-            phoneDigits.length < 7 ||
-            phoneDigits.length > 15;
-
-        setFullNameError(
-            nameInvalid
-                ? "Full name must be at least 3 characters"
-                : ""
-        );
-
-        const addressInvalid = !addresses.some(
-            (address) => address.id === selectedAddressId
-        );
-
-        setAddressError(
-            addressInvalid ? "Please select a delivery address" : ""
-        );
-
-        setPhoneNumberError(
-            phoneInvalid ? "Invalid phone number" : ""
-        );
-
-
-        if (nameInvalid || phoneInvalid || addressInvalid) {
-            setIsValidated(false);
-            return;
-        }
-
-        setIsValidated(true);
-    };
-
-    if (items.length === 0) {
-        return (
-            <main className="checkout-page">
-                <h1>Checkout</h1>
-
-                <div className="checkout-empty">
-                    <h2>Your cart is empty</h2>
-                    <p>Add some food before proceeding to checkout.</p>
-                    <Link to="/restaurants">Browse Restaurants</Link>
-                </div>
-            </main>
-        );
-
-    }
-
+  if (items.length === 0) {
     return (
-        <main className="checkout-page">
-            <h1>Checkout</h1>
-
-            <form className="checkout-form" onSubmit={handleSubmit}>
-                <h2>Customer Information</h2>
-
-                <label htmlFor="fullName">Full Name</label>
-                <input
-                    id="fullName"
-                    type="text"
-                    placeholder="Enter your full name"
-                    value={fullName}
-                    onChange={(e) => {
-                        setFullName(e.target.value);
-                        setIsValidated(false);
-                    }}
-                />
-                {fullNameError && (
-                    <p className="checkout-error">{fullNameError}</p>
-                )}
-
-                <label htmlFor="phoneNumber">Phone Number</label>
-                <input
-                    id="phoneNumber"
-                    type="tel"
-                    placeholder="Enter your phone number"
-                    value={phoneNumber}
-                    onChange={(e) => {
-                        setPhoneNumber(e.target.value);
-                        setIsValidated(false);
-                    }}
-                />
-                {phoneNumberError && (
-                    <p className="checkout-error">{phoneNumberError}</p>
-                )}
-
-                <label htmlFor="orderNotes">
-                    Order Notes (Optional)
-                </label>
-                <textarea
-                    id="orderNotes"
-                    value={orderNotes}
-                    onChange={(e) => setOrderNotes(e.target.value)}
-                    placeholder="Any special instructions?"
-                    rows={4}
-                />
-
-
-
-                <section className="checkout-addresses">
-                    <h2>Delivery Address</h2>
-
-                    {isLoading && <p>Loading addresses...</p>}
-
-                    {isError && (
-                        <p>Failed to load addresses.</p>
-                    )}
-
-                    {!isLoading && !isError && addresses.length === 0 && (
-                        <p>No saved addresses found.</p>
-                    )}
-
-
-                    {!isLoading && !isError && Array.isArray(addresses) &&
-                        addresses.map((address) => (
-                            <label
-                                key={address.id}
-                                className="checkout-address-option"
-                            >
-                                <input
-                                    type="radio"
-                                    name="deliveryAddress"
-                                    value={address.id}
-                                    checked={selectedAddressId === address.id}
-                                    onChange={() => {
-                                        setSelectedAddressId(address.id);
-                                        setAddressError("");
-                                        setIsValidated(false);
-                                    }}
-                                />
-
-                                <span>
-                                    <strong>{address.label}</strong>
-                                    <span>{address.street}, {address.city}</span>
-                                    <small>{address.details}</small>
-                                </span>
-                            </label>
-
-                        ))}
-
-                </section>
-                {addressError && (
-                    <p className="checkout-error">{addressError}</p>
-                )}
-                <Link to="/addresses" className="checkout-add-address">
-                    + Add New Address
-                </Link>
-
-                <section className="checkout-summary">
-                    <h2>Order Summary</h2>
-
-                    {items.map((item) => (
-                        <div
-                            className="checkout-summary-row"
-                            key={item.productId}
-                        >
-                            <span>
-                                {item.name} × {item.quantity}
-                            </span>
-
-                            <strong>
-                                ${(item.price * item.quantity).toFixed(2)}
-                            </strong>
-                        </div>
-                    ))}
-
-                    <div className="checkout-summary-total">
-                        <strong>Subtotal</strong>
-                        <strong>${total.toFixed(2)}</strong>
-                    </div>
-                </section>
-
-                <button type="submit" className="checkout-submit">
-                    Validate Checkout
-                </button>
-
-                {isValidated && (
-                    <p className="checkout-success">
-                        Your checkout information and delivery address are valid!
-                        Order placement will be added in the next task.
-                    </p>
-                )}
-            </form>
-        </main>
+      <main className="container-page py-8">
+        <h1 className="page-title">Checkout</h1>
+        <div className="card mx-auto mt-6 max-w-md p-8 text-center">
+          <h2 className="section-title">Your cart is empty</h2>
+          <p className="mt-2 text-sm text-ink-soft">Add some food before proceeding to checkout.</p>
+          <Link to="/restaurants" className="btn btn-primary mt-5">Browse restaurants</Link>
+        </div>
+      </main>
     );
+  }
+
+  const addresses: Address[] = Array.isArray(addressesQuery.data) ? addressesQuery.data : [];
+
+  const onSubmit = handleSubmit(async (values) => {
+    setBanner("");
+    try {
+      const order = await createOrder.mutateAsync({
+        restaurantId: cart.restaurantId,
+        addressId: values.addressId,
+        paymentMethod: "cash",
+        ...(values.notes?.trim() ? { notes: values.notes.trim() } : {}),
+        items: items.map((item) => ({ productId: item.productId, quantity: item.quantity })),
+      });
+      clearCart();
+      navigate(`/orders/${order.id}`, { state: { justPlaced: true } });
+    } catch (error) {
+      if (!applyServerFieldErrors(error, setError)) setBanner(getErrorMessage(error));
+    }
+  });
+
+  return (
+    <main className="container-page py-8">
+      <h1 className="page-title">Checkout</h1>
+      <form onSubmit={onSubmit} noValidate className="mt-6 grid gap-6 lg:grid-cols-[1fr_360px]">
+        <div className="grid gap-6">
+          <section className="card p-5">
+            <h2 className="section-title">Delivery address</h2>
+            {addressesQuery.isLoading && <Loader label="Loading addresses..." />}
+            {addressesQuery.isError && <p className="mt-3 text-sm text-danger">{getErrorMessage(addressesQuery.error)}</p>}
+            {!addressesQuery.isLoading && !addressesQuery.isError && addresses.length === 0 && (
+              <div className="mt-3">
+                <p className="text-sm text-ink-soft">No saved addresses yet.</p>
+                <Link to="/addresses" className="btn btn-outline mt-3">Add an address</Link>
+                <p className="mt-2 text-xs text-ink-soft">After saving, come back to checkout to place your order.</p>
+              </div>
+            )}
+            <div className="mt-4 grid gap-3">
+              {addresses.map((address) => (
+                <label key={address.id} className="card flex cursor-pointer gap-3 p-4">
+                  <input type="radio" className="mt-1 h-4 w-4 accent-primary" value={address.id} {...register("addressId")} />
+                  <span>
+                    <strong className="block">{address.label ?? "Address"}</strong>
+                    <span className="block text-sm text-ink-soft">{address.street}, {address.city}</span>
+                    {address.details && <span className="block text-xs text-ink-soft">{address.details}</span>}
+                  </span>
+                </label>
+              ))}
+            </div>
+            {errors.addressId && <p className="field-error mt-2">{errors.addressId.message}</p>}
+          </section>
+
+          <section className="card p-5">
+            <h2 className="section-title">Payment</h2>
+            <p className="mt-2 text-sm text-ink-soft">Cash on delivery</p>
+            <label className="label mt-4" htmlFor="notes">Order notes (optional)</label>
+            <textarea id="notes" className="input" rows={3} placeholder="Any special instructions?" {...register("notes")} />
+            {errors.notes && <p className="field-error">{errors.notes.message}</p>}
+          </section>
+
+          {banner && <p role="alert" className="rounded-lg bg-danger-soft px-4 py-3 text-sm text-danger">{banner} <Link to="/cart" className="underline">Back to cart</Link></p>}
+        </div>
+
+        <aside className="card h-fit p-5">
+          <h2 className="section-title">Order summary</h2>
+          <p className="mt-1 text-sm font-medium">{cart.restaurantName}</p>
+          <ul className="mt-4 grid gap-2 text-sm">
+            {items.map((item) => (
+              <li key={item.productId} className="flex justify-between gap-3">
+                <span>{item.name} × {item.quantity}</span>
+                <span>${(item.price * item.quantity).toFixed(2)}</span>
+              </li>
+            ))}
+          </ul>
+          <div className="mt-4 flex justify-between border-t border-line pt-3 font-bold">
+            <span>Total</span>
+            <span>${total.toFixed(2)}</span>
+          </div>
+          <p className="mt-2 text-xs text-ink-soft">Final total is confirmed by the restaurant's current prices.</p>
+          <Button type="submit" className="mt-4 w-full" loading={isSubmitting || createOrder.isPending} disabled={addresses.length === 0}>
+            Place order
+          </Button>
+        </aside>
+      </form>
+    </main>
+  );
 };
 
 export default Checkout;
