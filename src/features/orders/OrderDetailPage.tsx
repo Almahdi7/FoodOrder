@@ -1,9 +1,10 @@
 import { useState } from 'react'
 import { Link, useLocation, useParams } from 'react-router'
-import Loader from '@/components/ui/Loader'
+import { SkeletonText } from '@/components/ui/Skeleton'
 import ErrorMessage from '@/components/ui/ErrorMessage'
 import Button from '@/components/ui/Button'
 import ConfirmDialog from '@/components/ui/ConfirmDialog'
+import { useToast } from '@/components/ui/useToast'
 import { orderStatusBadge, orderStatusMeta } from '@/utils/orderStatus'
 import { getErrorMessage } from '@/utils/getErrorMessage'
 import { isApiStatus } from '@/utils/apiError'
@@ -21,11 +22,18 @@ export default function OrderDetailPage() {
   const justPlaced = Boolean((location.state as { justPlaced?: boolean } | null)?.justPlaced)
   const orderQuery = useOrder(id)
   const cancelOrder = useCancelOrder()
+  const toast = useToast()
   const [confirmCancel, setConfirmCancel] = useState(false)
   const [actionError, setActionError] = useState('')
   const order = orderQuery.data
 
-  if (orderQuery.isLoading) return <div className="container-page py-8"><Loader label="Loading order..." /></div>
+  if (orderQuery.isLoading) {
+    return (
+      <div className="container-page py-8" aria-label="Loading order">
+        <div className="card p-6"><SkeletonText lines={4} /></div>
+      </div>
+    )
+  }
   if (orderQuery.isError) {
     if (isApiStatus(orderQuery.error, 404)) {
       return (
@@ -50,6 +58,7 @@ export default function OrderDetailPage() {
     try {
       await cancelOrder.mutateAsync(order.id)
       setConfirmCancel(false)
+      toast.success('Order cancelled')
       await orderQuery.refetch()
     } catch (error) {
       setActionError(getErrorMessage(error))

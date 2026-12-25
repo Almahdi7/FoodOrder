@@ -65,7 +65,12 @@ export default function HomePage() {
           </div>
 
           <div className="relative aspect-[4/3] overflow-hidden rounded-card bg-primary shadow-pop" aria-hidden="true">
-            <img src="/images/hero.svg" alt="" loading="eager" className="h-full w-full object-cover" />
+            <img
+              src="https://images.unsplash.com/photo-1414235077428-338989a2e8c0?auto=format&fit=crop&w=800&q=80"
+              alt=""
+              loading="eager"
+              className="h-full w-full object-cover"
+            />
           </div>
         </div>
       </section>

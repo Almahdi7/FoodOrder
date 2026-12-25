@@ -1,9 +1,10 @@
 import { useState } from 'react'
 import { Link } from 'react-router'
-import Loader from '@/components/ui/Loader'
+import { SkeletonText } from '@/components/ui/Skeleton'
+import EmptyState from '@/components/ui/EmptyState'
+import { ShoppingBag } from 'lucide-react'
 import ErrorMessage from '@/components/ui/ErrorMessage'
 import Button from '@/components/ui/Button'
-import SmartImage from '@/components/SmartImage'
 import { orderStatusBadge } from '@/utils/orderStatus'
 import { ORDER_STATUS_LABELS } from '@/utils/orderTransitions'
 import { getErrorMessage } from '@/utils/getErrorMessage'
@@ -31,14 +32,21 @@ export default function OrdersPage() {
         ))}
       </div>
 
-      {ordersQuery.isLoading && <Loader label="Loading orders..." />}
+      {ordersQuery.isLoading && (
+        <div className="mt-6 grid gap-4" aria-label="Loading orders">
+          {Array.from({ length: 3 }, (_, index) => (
+            <div key={index} className="card p-5"><SkeletonText lines={2} /></div>
+          ))}
+        </div>
+      )}
       {ordersQuery.isError && <ErrorMessage message={getErrorMessage(ordersQuery.error)} onRetry={() => ordersQuery.refetch()} />}
       {!ordersQuery.isLoading && !ordersQuery.isError && orders.length === 0 && (
-        <div className="card mt-6 p-8 text-center">
-          <SmartImage src={undefined} alt="" fallback="/images/food.svg" className="mx-auto h-24 w-24 object-contain" />
-          <p className="mt-4 text-ink-soft">No orders yet.</p>
-          <Link to="/restaurants" className="btn btn-primary mt-4">Browse restaurants</Link>
-        </div>
+        <EmptyState
+          icon={<ShoppingBag className="h-6 w-6" aria-hidden="true" />}
+          title="No orders yet"
+          text="When you place an order it will show up here."
+          action={<Link to="/restaurants" className="btn btn-primary">Browse restaurants</Link>}
+        />
       )}
 
       <div className="mt-6 grid gap-4">

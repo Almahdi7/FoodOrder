@@ -9,5 +9,5 @@ export const publicRoutes = [
   { path: "/restaurants", element: <RestaurantsPage /> },
   { path: "/restaurants/:id", element: <RestaurantMenuPage /> },
   { path: "/products/:id", element: <ProductDetailsPage /> },
-  { path: "/ui-kit", element: <UiKitPreview /> },
+  ...(import.meta.env.DEV ? [{ path: "/ui-kit", element: <UiKitPreview /> }] : []),
 ];

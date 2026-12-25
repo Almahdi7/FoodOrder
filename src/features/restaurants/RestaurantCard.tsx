@@ -1,6 +1,7 @@
 import { Link } from 'react-router'
 import { cn } from '@/utils/cn'
-import SmartImage from '@/components/SmartImage'
+import RemoteImage from '@/components/ui/RemoteImage'
+import { OpenClosedBadge } from '@/components/ui/badges'
 import type { Restaurant } from './types'
 
 interface RestaurantCardProps {
@@ -16,19 +17,9 @@ export default function RestaurantCard({ restaurant }: RestaurantCardProps) {
       className="card block overflow-hidden transition-shadow hover:shadow-pop"
     >
       <div className="relative">
-        <SmartImage
-          src={logo}
-          alt={name}
-          fallback="/images/restaurant.svg"
-          className={cn('h-40 w-full object-cover', !isOpen && 'grayscale')}
-        />
-        <span
-          className={cn(
-            'badge absolute left-3 top-3',
-            isOpen ? 'bg-success-soft text-success' : 'bg-danger-soft text-danger',
-          )}
-        >
-          {isOpen ? 'Open' : 'Closed'}
+        <RemoteImage src={logo} alt={name} aspect="4/3" className={cn('h-40 w-full', !isOpen && 'grayscale')} />
+        <span className="absolute left-3 top-3">
+          <OpenClosedBadge isOpen={isOpen} />
         </span>
       </div>
 

@@ -6,6 +6,7 @@ import { z } from "zod";
 import { useAuth } from "@/features/auth/UseAuth";
 import { authService } from "@/features/auth/AuthService";
 import { getErrorMessage } from "@/utils/getErrorMessage";
+import { useToast } from "@/components/ui/useToast";
 import { cn } from "@/utils/cn";
 
 const schema = z.object({
@@ -27,6 +28,7 @@ const roleLabel: Record<string, string> = {
 
 export default function ProfilePage() {
   const { user, updateUser } = useAuth();
+  const toast = useToast();
   const [serverError, setServerError] = useState("");
   const [saved, setSaved] = useState(false);
 
@@ -54,6 +56,7 @@ export default function ProfilePage() {
       updateUser(updated);
       reset({ name: updated.name, phone: values.phone ?? "" });
       setSaved(true);
+      toast.success("Profile updated.");
     } catch (err) {
       setServerError(getErrorMessage(err));
     }

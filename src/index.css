@@ -41,15 +41,17 @@
   --color-accent: var(--color-deep-ocean-blue);
   --color-accent-soft: color-mix(in srgb, var(--color-deep-ocean-blue) 12%, white);
   --color-rating: #ffb800; /* stars */
+  --color-on-primary: #fff; /* text on primary/danger buttons and skip link */
 
   /* Typography */
   --font-sans: var(--font-primary);
   --font-display: var(--font-primary);
 
   /* Shape and depth */
-  --radius-card: var(--border-radius-base);
+  --radius-card: 1rem;
   --shadow-card: 0 2px 12px rgb(0 0 0 / 0.06);
   --shadow-pop: 0 8px 30px rgb(0 0 0 / 0.12);
+  --shadow-hover: 0 10px 28px rgb(0 0 0 / 0.12);
 }
 /* stylelint-enable at-rule-no-unknown */
 
@@ -125,7 +127,7 @@
   }
   .btn-primary {
     background-color: var(--color-primary);
-    color: #fff;
+    color: var(--color-on-primary);
   }
   .btn-primary:hover {
     background-color: var(--color-primary-dark);
@@ -146,7 +148,7 @@
   }
   .btn-danger {
     background-color: var(--color-danger);
-    color: #fff;
+    color: var(--color-on-primary);
   }
   .btn-danger:hover {
     opacity: 0.9;
@@ -223,6 +225,69 @@
     line-height: 1rem;
     font-weight: 600;
   }
+
+  /* Typography helpers */
+  .display-title {
+    font-size: clamp(2rem, 5vw, 3.25rem);
+    line-height: 1.1;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+  }
+  .card-hover {
+    transition:
+      box-shadow 150ms ease,
+      transform 150ms ease;
+  }
+  .card-hover:hover {
+    box-shadow: var(--shadow-hover);
+    transform: translateY(-2px);
+  }
+
+  /* Skeleton shimmer */
+  .skeleton {
+    position: relative;
+    overflow: hidden;
+    background-color: var(--color-muted);
+    border-radius: var(--border-radius-base);
+  }
+  .skeleton::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    transform: translateX(-100%);
+    background: linear-gradient(
+      90deg,
+      transparent,
+      color-mix(in srgb, var(--color-surface) 65%, transparent),
+      transparent
+    );
+    animation: skeleton-shimmer 1.4s infinite;
+  }
+  @keyframes skeleton-shimmer {
+    100% {
+      transform: translateX(100%);
+    }
+  }
+
+  /* Skip link */
+  .skip-link {
+    position: absolute;
+    left: 1rem;
+    top: -4rem;
+    z-index: 50;
+    border-radius: var(--border-radius-base);
+    background-color: var(--color-ink);
+    color: var(--color-on-primary);
+    padding: 0.5rem 1rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+    transition: top 150ms ease;
+  }
+  .skip-link:focus-visible {
+    top: 1rem;
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+  }
 }
 
 @media (min-width: 40rem) {
@@ -238,5 +303,20 @@
 @media (min-width: 64rem) {
   .container-page {
     padding-inline: 2rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  .skeleton::after {
+    animation: none;
+    transform: none;
   }
 }

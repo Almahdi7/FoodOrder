@@ -3,7 +3,9 @@ import { Link, useParams } from 'react-router'
 import Button from '@/components/ui/Button'
 import Loader from '@/components/ui/Loader'
 import ErrorMessage from '@/components/ui/ErrorMessage'
-import SmartImage from '@/components/SmartImage'
+import RemoteImage from '@/components/ui/RemoteImage'
+import QuantityStepper from '@/components/ui/QuantityStepper'
+import { useToast } from '@/components/ui/useToast'
 import { useCart } from '@/features/cart/useCart'
 import { useProduct, useRestaurant } from './useMenu'
 
@@ -12,6 +14,7 @@ export default function ProductDetailsPage() {
   const [quantity, setQuantity] = useState(1)
   const [added, setAdded] = useState(false)
   const { addToCart } = useCart()
+  const toast = useToast()
 
   const productQuery = useProduct(id)
   const product = productQuery.data
@@ -46,12 +49,7 @@ export default function ProductDetailsPage() {
       </Link>
 
       <div className="card grid overflow-hidden md:grid-cols-2">
-        <SmartImage
-          src={product.image}
-          alt={product.name}
-          fallback="/images/food.svg"
-          className="h-64 w-full object-cover md:h-full"
-        />
+        <RemoteImage src={product.image} alt={product.name} aspect="4/3" className="h-64 w-full md:h-full" />
 
         <div className="p-6">
           {restaurant && (
@@ -78,29 +76,7 @@ export default function ProductDetailsPage() {
             </span>
           )}
 
-          <div className="mt-6 flex items-center gap-3">
-            <Button
-              variant="outline"
-              size="sm"
-              aria-label="Decrease quantity"
-              disabled={quantity <= 1}
-              onClick={() => setQuantity((q) => q - 1)}
-            >
-              −
-            </Button>
-            <span className="w-8 text-center font-semibold" aria-live="polite">
-              {quantity}
-            </span>
-            <Button
-              variant="outline"
-              size="sm"
-              aria-label="Increase quantity"
-              disabled={quantity >= 20}
-              onClick={() => setQuantity((q) => q + 1)}
-            >
-              +
-            </Button>
-          </div>
+          <QuantityStepper value={quantity} onChange={setQuantity} max={20} label="Quantity" className="mt-6" />
 
           <Button
             className="mt-5"
@@ -119,6 +95,7 @@ export default function ProductDetailsPage() {
                 quantity,
               })
               setAdded(true)
+              toast.success('Added to cart')
             }}
           >
             {added ? 'Added to cart' : `Add to cart · $${lineTotal.toFixed(2)}`}
