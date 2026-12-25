@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import type { ReactNode } from "react";
+import ConfirmDialog from "@/components/ui/ConfirmDialog";
 import {
   EMPTY_CART,
   type AddToCartInput,
@@ -50,8 +51,14 @@ interface CartProviderProps {
   children: ReactNode;
 }
 
+interface PendingSwitch {
+  input: AddToCartInput;
+  line: CartLine;
+}
+
 export default function CartProvider({ children }: CartProviderProps) {
   const [cart, setCart] = useState<CartState>(loadCart);
+  const [pendingSwitch, setPendingSwitch] = useState<PendingSwitch | null>(null);
 
   useEffect(() => {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(cart));
@@ -69,15 +76,7 @@ export default function CartProvider({ children }: CartProviderProps) {
     };
 
     if (cart.restaurantId && cart.restaurantId !== input.restaurantId) {
-      const confirmed = window.confirm(
-        "Your cart contains items from another restaurant. Clear the current cart and add this item?",
-      );
-      if (!confirmed) return;
-      setCart({
-        restaurantId: input.restaurantId,
-        restaurantName: input.restaurantName,
-        lines: [line],
-      });
+      setPendingSwitch({ input, line });
       return;
     }
 
@@ -115,11 +114,30 @@ export default function CartProvider({ children }: CartProviderProps) {
     }));
   };
 
+  const confirmSwitch = () => {
+    if (!pendingSwitch) return;
+    const { input, line } = pendingSwitch;
+    setPendingSwitch(null);
+    setCart({
+      restaurantId: input.restaurantId,
+      restaurantName: input.restaurantName,
+      lines: [line],
+    });
+  };
+
   return (
     <CartContext.Provider
       value={{ cart, addToCart, removeFromCart, updateQuantity, clearCart }}
     >
       {children}
+      <ConfirmDialog
+        open={pendingSwitch !== null}
+        title="Start a new cart?"
+        message={`Your cart has items from ${cart.restaurantName || "another restaurant"}. Start a new cart for ${pendingSwitch?.input.restaurantName ?? "this restaurant"}?`}
+        confirmLabel="Start new cart"
+        onConfirm={confirmSwitch}
+        onClose={() => setPendingSwitch(null)}
+      />
     </CartContext.Provider>
   );
 }

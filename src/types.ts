@@ -28,6 +28,7 @@ export interface Restaurant {
   address: string
   phone?: string
   logo?: string
+  coverImage?: string
   isOpen: boolean
   createdAt: string
 }
@@ -117,7 +118,7 @@ export interface PaginatedParams {
 }
 
 export type RestaurantInput = Pick<Restaurant, 'name' | 'address'> &
-  Partial<Pick<Restaurant, 'description' | 'cuisine' | 'phone' | 'logo'>>
+  Partial<Pick<Restaurant, 'description' | 'cuisine' | 'phone' | 'logo' | 'coverImage'>>
 
 export type ProductInput = Pick<Product, 'name' | 'categoryId' | 'price' | 'isAvailable'> &
   Partial<Pick<Product, 'description' | 'image'>>

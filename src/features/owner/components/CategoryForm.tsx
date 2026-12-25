@@ -3,7 +3,7 @@ import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
 import Button from '@/components/ui/Button'
-import { applyServerFieldErrors } from '../serverErrors'
+import { applyServerFieldErrors } from '@/utils/serverErrors'
 import { getErrorMessage } from '@/utils/getErrorMessage'
 
 const schema = z.object({
