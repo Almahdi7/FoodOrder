@@ -1,7 +1,10 @@
 import { Link } from "react-router";
 import { useCart } from "./useCart";
-import SmartImage from "@/components/SmartImage";
+import RemoteImage from "@/components/ui/RemoteImage";
+import EmptyState from "@/components/ui/EmptyState";
+import QuantityStepper from "@/components/ui/QuantityStepper";
 import Button from "@/components/ui/Button";
+import { UtensilsCrossed } from "lucide-react";
 
 export default function Cart() {
   const { cart, removeFromCart, updateQuantity, clearCart } = useCart();
@@ -17,12 +20,12 @@ export default function Cart() {
       <h1 className="page-title">Shopping cart</h1>
 
       {items.length === 0 ? (
-        <div className="card mx-auto mt-6 max-w-md p-8 text-center">
-          <SmartImage src={undefined} alt="" fallback="/images/food.svg" className="mx-auto h-28 w-28 object-contain" />
-          <h2 className="section-title mt-4">Your cart is empty</h2>
-          <p className="mt-2 text-sm text-ink-soft">Add some delicious food to get started!</p>
-          <Link to="/restaurants" className="btn btn-primary mt-5">Browse restaurants</Link>
-        </div>
+        <EmptyState
+          icon={<UtensilsCrossed className="h-6 w-6" aria-hidden="true" />}
+          title="Your cart is empty"
+          text="Add some delicious food to get started!"
+          action={<Link to="/restaurants" className="btn btn-primary">Browse restaurants</Link>}
+        />
       ) : (
         <div className="mt-6 grid gap-6 lg:grid-cols-[1fr_340px]">
           <section className="grid gap-4">
@@ -31,12 +34,7 @@ export default function Cart() {
             )}
             {items.map((item) => (
               <article key={item.productId} className="card flex gap-4 p-4">
-                <SmartImage
-                  src={item.image}
-                  alt={item.name}
-                  fallback="/images/food.svg"
-                  className="h-20 w-20 shrink-0 rounded-lg object-cover sm:h-24 sm:w-24"
-                />
+                <RemoteImage src={item.image} alt={item.name} aspect="1/1" className="h-20 w-20 shrink-0 rounded-lg sm:h-24 sm:w-24" />
                 <div className="flex min-w-0 flex-1 flex-col">
                   <div className="flex items-start justify-between gap-3">
                     <h3 className="font-semibold">{item.name}</h3>
@@ -44,26 +42,7 @@ export default function Cart() {
                   </div>
                   <p className="text-sm text-ink-soft">${item.price.toFixed(2)} each</p>
                   <div className="mt-auto flex items-center justify-between pt-3">
-                    <div className="flex items-center gap-2">
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        aria-label={`Decrease ${item.name}`}
-                        disabled={item.quantity <= 1}
-                        onClick={() => updateQuantity(item.productId, item.quantity - 1)}
-                      >
-                        −
-                      </Button>
-                      <span className="w-8 text-center text-sm font-semibold" aria-live="polite">{item.quantity}</span>
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        aria-label={`Increase ${item.name}`}
-                        onClick={() => updateQuantity(item.productId, item.quantity + 1)}
-                      >
-                        +
-                      </Button>
-                    </div>
+                    <QuantityStepper value={item.quantity} onChange={(quantity) => updateQuantity(item.productId, quantity)} min={1} label={`Quantity for ${item.name}`} />
                     <Button variant="ghost" size="sm" onClick={() => removeFromCart(item.productId)}>
                       Remove
                     </Button>

@@ -1,4 +1,7 @@
 import { useState } from 'react'
+import { SkeletonCard } from '@/components/ui/Skeleton'
+import EmptyState from '@/components/ui/EmptyState'
+import { MapPin } from 'lucide-react'
 import { useAddresses, useDeleteAddress } from './useAddresses'
 import AddressForm from './AddressForm'
 import { getErrorMessage } from '@/utils/getErrorMessage'
@@ -48,7 +51,11 @@ export default function AddressesPage() {
       )}
 
       <div className="mt-6">
-        {isLoading && <p className="text-ink-soft">Loading your addresses...</p>}
+        {isLoading && (
+          <div className="grid gap-4 sm:grid-cols-2" aria-label="Loading addresses">
+            {Array.from({ length: 2 }, (_, index) => <SkeletonCard key={index} variant="product" />)}
+          </div>
+        )}
 
         {isError && (
           <div className="card p-6">
@@ -60,13 +67,12 @@ export default function AddressesPage() {
         )}
 
         {addresses && addresses.length === 0 && editingId !== 'new' && (
-          <div className="card p-8 text-center">
-            <h2 className="section-title">No addresses yet</h2>
-            <p className="mt-1 text-sm text-ink-soft">Add one now so checkout takes a few seconds.</p>
-            <button className="btn btn-primary mt-4" onClick={() => setEditingId('new')}>
-              Add your first address
-            </button>
-          </div>
+          <EmptyState
+            icon={<MapPin className="h-6 w-6" aria-hidden="true" />}
+            title="No addresses yet"
+            text="Add one now so checkout takes a few seconds."
+            action={<button className="btn btn-primary" onClick={() => setEditingId('new')}>Add your first address</button>}
+          />
         )}
 
         {addresses && addresses.length > 0 && (

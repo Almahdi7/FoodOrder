@@ -3,6 +3,7 @@ import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
 import { useSaveAddress } from './useAddresses'
+import { useToast } from '@/components/ui/useToast'
 import { getErrorMessage } from '@/utils/getErrorMessage'
 import { cn } from '@/utils/cn'
 import type { Address } from '@/types'
@@ -22,6 +23,7 @@ interface Props {
 
 export default function AddressForm({ address, onDone }: Props) {
   const saveAddress = useSaveAddress()
+  const toast = useToast()
   const [serverError, setServerError] = useState('')
 
   const {
@@ -51,7 +53,7 @@ export default function AddressForm({ address, onDone }: Props) {
         },
       },
       {
-        onSuccess: onDone,
+        onSuccess: () => { toast.success(address ? 'Address updated' : 'Address added'); onDone() },
         onError: (err) => setServerError(getErrorMessage(err)),
       },
     )

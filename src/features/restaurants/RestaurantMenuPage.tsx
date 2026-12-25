@@ -1,6 +1,8 @@
 import { useState } from 'react'
 import { Link, useParams } from 'react-router'
-import Loader from '@/components/ui/Loader'
+import { Skeleton, SkeletonCard, SkeletonText } from '@/components/ui/Skeleton'
+import EmptyState from '@/components/ui/EmptyState'
+import { UtensilsCrossed } from 'lucide-react'
 import ErrorMessage from '@/components/ui/ErrorMessage'
 import SearchBar from '@/components/SearchBar'
 import { useDebounce } from '@/hooks/useDebounce'
@@ -8,7 +10,7 @@ import { cn } from '@/utils/cn'
 import { useCategories, useProducts, useRestaurant } from './useMenu'
 import ProductCard from './ProductCard'
 import CategoryFilter from './CategoryFilter'
-import SmartImage from '@/components/SmartImage'
+import RemoteImage from '@/components/ui/RemoteImage'
 
 const PAGE_LIMIT = 12
 
@@ -28,7 +30,20 @@ export default function RestaurantMenuPage() {
     limit: PAGE_LIMIT,
   })
 
-  if (restaurantQuery.isLoading) return <Loader label="Loading restaurant..." />
+  if (restaurantQuery.isLoading) {
+    return (
+      <div className="container-page py-8" aria-label="Loading restaurant">
+        <Skeleton className="mb-4 h-8 w-40" />
+        <div className="card overflow-hidden">
+          <Skeleton className="h-48 w-full rounded-none sm:h-64" />
+          <div className="grid gap-3 p-5">
+            <Skeleton className="h-6 w-1/2" />
+            <SkeletonText lines={2} />
+          </div>
+        </div>
+      </div>
+    )
+  }
 
   if (restaurantQuery.isError || !restaurantQuery.data) {
     return (
@@ -58,7 +73,7 @@ export default function RestaurantMenuPage() {
 
       <div className="card overflow-hidden">
         <div className="h-48 w-full bg-muted sm:h-64">
-          <SmartImage src={restaurant.logo} alt={restaurant.name} fallback="/images/restaurant.svg" className="h-full w-full object-cover" />
+          <RemoteImage src={restaurant.logo} alt={restaurant.name} aspect="16/9" className="h-full" />
         </div>
         <div className="p-5">
           <div className="flex flex-wrap items-center gap-3">
@@ -108,7 +123,11 @@ export default function RestaurantMenuPage() {
         </div>
       )}
 
-      {productsQuery.isLoading && <Loader label="Loading menu..." />}
+      {productsQuery.isLoading && (
+        <div className="grid gap-4 sm:grid-cols-2" aria-label="Loading menu">
+          {Array.from({ length: 4 }, (_, index) => <SkeletonCard key={index} variant="product" />)}
+        </div>
+      )}
 
       {productsQuery.isError && (
         <ErrorMessage
@@ -118,9 +137,11 @@ export default function RestaurantMenuPage() {
       )}
 
       {products.length === 0 && !productsQuery.isLoading && !productsQuery.isError && (
-        <p className="text-ink-soft">
-          {hasFilters ? 'No items match your search.' : 'This restaurant has no items yet.'}
-        </p>
+        <EmptyState
+          icon={<UtensilsCrossed className="h-6 w-6" aria-hidden="true" />}
+          title={hasFilters ? 'No items match your search' : 'No items yet'}
+          text={hasFilters ? 'Try a different search or category.' : 'This restaurant has not added any items yet.'}
+        />
       )}
 
       {products.length > 0 && (

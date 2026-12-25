@@ -10,6 +10,7 @@ import { applyServerFieldErrors } from "@/features/owner/serverErrors";
 import { getErrorMessage } from "@/utils/getErrorMessage";
 import Button from "@/components/ui/Button";
 import Loader from "@/components/ui/Loader";
+import { useToast } from "@/components/ui/useToast";
 import type { Address } from "@/types";
 
 const schema = z.object({
@@ -24,6 +25,7 @@ const Checkout = () => {
   const addressesQuery = useAddresses();
   const createOrder = useCreateOrder();
   const navigate = useNavigate();
+  const toast = useToast();
   const [banner, setBanner] = useState("");
   const { register, handleSubmit, setError, formState: { errors, isSubmitting } } = useForm<FormValues>({
     resolver: zodResolver(schema),
@@ -58,6 +60,7 @@ const Checkout = () => {
         items: items.map((item) => ({ productId: item.productId, quantity: item.quantity })),
       });
       clearCart();
+      toast.success("Order placed");
       navigate(`/orders/${order.id}`, { state: { justPlaced: true } });
     } catch (error) {
       if (!applyServerFieldErrors(error, setError)) setBanner(getErrorMessage(error));

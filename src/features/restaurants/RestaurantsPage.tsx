@@ -1,6 +1,8 @@
 import { useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router'
-import Loader from '@/components/ui/Loader'
+import { SkeletonCard } from '@/components/ui/Skeleton'
+import EmptyState from '@/components/ui/EmptyState'
+import { Search } from 'lucide-react'
 import ErrorMessage from '@/components/ui/ErrorMessage'
 import SearchBar from '@/components/SearchBar'
 import { useDebounce } from '@/hooks/useDebounce'
@@ -61,14 +63,22 @@ export default function RestaurantsPage() {
         />
       </div>
 
-      {isLoading && <Loader label="Loading restaurants..." />}
+      {isLoading && (
+        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3" aria-label="Loading restaurants">
+          {Array.from({ length: 6 }, (_, index) => <SkeletonCard key={index} />)}
+        </div>
+      )}
 
       {isError && (
         <ErrorMessage message="Could not load restaurants." onRetry={() => refetch()} />
       )}
 
       {data && restaurants.length === 0 && (
-        <p className="text-ink-soft">No restaurants match your filters.</p>
+        <EmptyState
+          icon={<Search className="h-6 w-6" aria-hidden="true" />}
+          title="No restaurants found"
+          text="Try a different search or cuisine."
+        />
       )}
 
       {restaurants.length > 0 && (
