@@ -8,6 +8,7 @@ import { cn } from '@/utils/cn'
 import { useCategories, useProducts, useRestaurant } from './useMenu'
 import ProductCard from './ProductCard'
 import CategoryFilter from './CategoryFilter'
+import SmartImage from '@/components/SmartImage'
 
 const PAGE_LIMIT = 12
 
@@ -56,12 +57,8 @@ export default function RestaurantMenuPage() {
       </Link>
 
       <div className="card overflow-hidden">
-        <div className="flex h-48 w-full items-center justify-center bg-muted text-sm text-ink-soft sm:h-64">
-          {restaurant.logo ? (
-            <img src={restaurant.logo} alt={restaurant.name} className="h-full w-full object-cover" />
-          ) : (
-            'No image'
-          )}
+        <div className="h-48 w-full bg-muted sm:h-64">
+          <SmartImage src={restaurant.logo} alt={restaurant.name} fallback="/images/restaurant.svg" className="h-full w-full object-cover" />
         </div>
         <div className="p-5">
           <div className="flex flex-wrap items-center gap-3">

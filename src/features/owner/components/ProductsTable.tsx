@@ -1,4 +1,5 @@
 import Button from '@/components/ui/Button'
+import SmartImage from '@/components/SmartImage'
 import type { Category, Product } from '@/types'
 
 interface ProductsTableProps {
@@ -26,7 +27,12 @@ export default function ProductsTable({ products, categories, toggling, onEdit, 
         <tbody>
           {products.map((product) => (
             <tr key={product.id} className="border-b border-line last:border-0">
-              <td className="p-3 font-medium">{product.name}</td>
+              <td className="p-3">
+                <div className="flex items-center gap-3">
+                  <SmartImage src={product.image} alt={product.name} fallback="/images/food.svg" className="h-10 w-10 rounded object-cover" />
+                  <span className="font-medium">{product.name}</span>
+                </div>
+              </td>
               <td className="p-3">{categories.find((category) => category.id === product.categoryId)?.name ?? '—'}</td>
               <td className="p-3">${product.price.toFixed(2)}</td>
               <td className="p-3">

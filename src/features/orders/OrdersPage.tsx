@@ -3,6 +3,7 @@ import { Link } from 'react-router'
 import Loader from '@/components/ui/Loader'
 import ErrorMessage from '@/components/ui/ErrorMessage'
 import Button from '@/components/ui/Button'
+import SmartImage from '@/components/SmartImage'
 import { orderStatusBadge } from '@/utils/orderStatus'
 import { ORDER_STATUS_LABELS } from '@/utils/orderTransitions'
 import { getErrorMessage } from '@/utils/getErrorMessage'
@@ -34,7 +35,8 @@ export default function OrdersPage() {
       {ordersQuery.isError && <ErrorMessage message={getErrorMessage(ordersQuery.error)} onRetry={() => ordersQuery.refetch()} />}
       {!ordersQuery.isLoading && !ordersQuery.isError && orders.length === 0 && (
         <div className="card mt-6 p-8 text-center">
-          <p className="text-ink-soft">No orders yet.</p>
+          <SmartImage src={undefined} alt="" fallback="/images/food.svg" className="mx-auto h-24 w-24 object-contain" />
+          <p className="mt-4 text-ink-soft">No orders yet.</p>
           <Link to="/restaurants" className="btn btn-primary mt-4">Browse restaurants</Link>
         </div>
       )}
