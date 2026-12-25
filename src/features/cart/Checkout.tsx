@@ -6,7 +6,7 @@ import { z } from "zod";
 import { useCart } from "./useCart";
 import { useAddresses } from "@/features/profile/useAddresses";
 import { useCreateOrder } from "@/features/orders/useOrders";
-import { applyServerFieldErrors } from "@/features/owner/serverErrors";
+import { applyServerFieldErrors } from "@/utils/serverErrors";
 import { getErrorMessage } from "@/utils/getErrorMessage";
 import Button from "@/components/ui/Button";
 import Loader from "@/components/ui/Loader";
