@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" role="img" aria-label="Restaurant storefront illustration">
+  <rect width="800" height="500" fill="#fcf3e2"/>
+  <rect x="220" y="120" width="360" height="300" rx="18" fill="#fff9f0" stroke="#113e65" stroke-width="10"/>
+  <path d="M180 120h440l-30-70H210z" fill="#e14411"/>
+  <rect x="270" y="170" width="120" height="120" rx="12" fill="#dbeafe" stroke="#113e65" stroke-width="8"/>
+  <rect x="410" y="170" width="120" height="250" rx="12" fill="#113e65"/>
+  <circle cx="330" cy="230" r="26" fill="#e14411"/>
+  <path d="M300 320h60M300 350h60" stroke="#113e65" stroke-width="10" stroke-linecap="round"/>
+  <rect x="430" y="200" width="80" height="10" rx="5" fill="#fff9f0" opacity=".8"/>
+  <rect x="430" y="230" width="60" height="10" rx="5" fill="#fff9f0" opacity=".6"/>
+  <path d="M120 430h560" stroke="#e14411" stroke-width="14" stroke-linecap="round" opacity=".5"/>
+</svg>

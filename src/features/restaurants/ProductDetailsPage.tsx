@@ -3,6 +3,7 @@ import { Link, useParams } from 'react-router'
 import Button from '@/components/ui/Button'
 import Loader from '@/components/ui/Loader'
 import ErrorMessage from '@/components/ui/ErrorMessage'
+import SmartImage from '@/components/SmartImage'
 import { useCart } from '@/features/cart/useCart'
 import { useProduct, useRestaurant } from './useMenu'
 
@@ -45,13 +46,12 @@ export default function ProductDetailsPage() {
       </Link>
 
       <div className="card grid overflow-hidden md:grid-cols-2">
-        {product.image ? (
-          <img src={product.image} alt={product.name} className="h-64 w-full object-cover md:h-full" />
-        ) : (
-          <div className="flex h-64 w-full items-center justify-center bg-muted text-sm text-ink-soft md:h-full">
-            No image
-          </div>
-        )}
+        <SmartImage
+          src={product.image}
+          alt={product.name}
+          fallback="/images/food.svg"
+          className="h-64 w-full object-cover md:h-full"
+        />
 
         <div className="p-6">
           {restaurant && (

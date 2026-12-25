@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" role="img" aria-label="Food delivery illustration">
+  <rect width="800" height="600" fill="#fff9f0"/>
+  <circle cx="400" cy="300" r="220" fill="#fcf3e2"/>
+  <circle cx="400" cy="300" r="160" fill="#e14411"/>
+  <circle cx="400" cy="300" r="120" fill="#113e65"/>
+  <path d="M330 300c0-45 30-80 70-80s70 35 70 80-30 80-70 80-70-35-70-80z" fill="#fff9f0"/>
+  <path d="M360 300c0-22 18-40 40-40s40 18 40 40-18 40-40 40-40-18-40-40z" fill="#e14411"/>
+  <path d="M392 282l14 18-14 18-14-18z" fill="#113e65"/>
+  <path d="M120 470c40-30 90-30 130 0M550 470c40-30 90-30 130 0" stroke="#e14411" stroke-width="12" stroke-linecap="round" fill="none" opacity=".55"/>
+  <path d="M180 120l24 24M220 120l-24 24M580 120l24 24M620 120l-24 24" stroke="#113e65" stroke-width="10" stroke-linecap="round" opacity=".35"/>
+</svg>

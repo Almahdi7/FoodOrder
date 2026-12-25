@@ -64,26 +64,8 @@ export default function HomePage() {
             </div>
           </div>
 
-          <div
-            className="relative flex aspect-[4/3] items-center justify-center overflow-hidden rounded-card bg-primary shadow-pop"
-            aria-hidden="true"
-          >
-            <div className="absolute -right-10 -top-10 h-48 w-48 rounded-full bg-white/10" />
-            <div className="absolute -bottom-12 -left-8 h-56 w-56 rounded-full bg-white/10" />
-            <svg
-              viewBox="0 0 120 120"
-              className="relative h-40 w-40 text-white"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="5"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            >
-              <circle cx="60" cy="60" r="34" />
-              <circle cx="60" cy="60" r="20" opacity="0.5" />
-              <path d="M14 28v22a7 7 0 0 0 14 0V28M21 28v64" />
-              <path d="M106 28c-13 12-13 38 0 50v14" />
-            </svg>
+          <div className="relative aspect-[4/3] overflow-hidden rounded-card bg-primary shadow-pop" aria-hidden="true">
+            <img src="/images/hero.svg" alt="" loading="eager" className="h-full w-full object-cover" />
           </div>
         </div>
       </section>

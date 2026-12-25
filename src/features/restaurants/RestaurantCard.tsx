@@ -1,5 +1,6 @@
 import { Link } from 'react-router'
 import { cn } from '@/utils/cn'
+import SmartImage from '@/components/SmartImage'
 import type { Restaurant } from './types'
 
 interface RestaurantCardProps {
@@ -15,24 +16,12 @@ export default function RestaurantCard({ restaurant }: RestaurantCardProps) {
       className="card block overflow-hidden transition-shadow hover:shadow-pop"
     >
       <div className="relative">
-        {logo ? (
-          <img
-            src={logo}
-            alt={name}
-            loading="lazy"
-            className={cn('h-40 w-full object-cover', !isOpen && 'grayscale')}
-          />
-        ) : (
-          <div
-            className={cn(
-              'flex h-40 w-full items-center justify-center bg-muted text-sm text-ink-soft',
-              !isOpen && 'opacity-70',
-            )}
-            aria-hidden="true"
-          >
-            No image
-          </div>
-        )}
+        <SmartImage
+          src={logo}
+          alt={name}
+          fallback="/images/restaurant.svg"
+          className={cn('h-40 w-full object-cover', !isOpen && 'grayscale')}
+        />
         <span
           className={cn(
             'badge absolute left-3 top-3',

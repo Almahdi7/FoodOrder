@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" role="img" aria-label="Food illustration">
+  <rect width="400" height="400" fill="#fff9f0"/>
+  <circle cx="200" cy="200" r="150" fill="#fcf3e2"/>
+  <path d="M110 210a90 90 0 0 0 180 0z" fill="#e14411"/>
+  <path d="M130 205a70 70 0 0 0 140 0z" fill="#fff9f0"/>
+  <circle cx="170" cy="180" r="14" fill="#113e65"/>
+  <circle cx="230" cy="176" r="14" fill="#113e65"/>
+  <path d="M176 205c10 14 38 14 48 0" stroke="#113e65" stroke-width="10" stroke-linecap="round" fill="none"/>
+  <path d="M120 280c30 18 130 18 160 0" stroke="#113e65" stroke-width="10" stroke-linecap="round" fill="none" opacity=".35"/>
+</svg>
